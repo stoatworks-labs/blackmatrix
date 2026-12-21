@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { DevicesPage } from './components/DevicesPage';
 import { SourcesPage } from './components/SourcesPage';
 import { Matrix } from './components/Matrix';
+import { PatchView } from './components/PatchView';
 import { SalvoPanel, type BuilderEntry } from './components/SalvoPanel';
 import { FailoverPanel } from './components/FailoverPanel';
 import { RouteThroughPanel } from './components/RouteThroughPanel';
@@ -21,6 +22,7 @@ import { PROBLEM_LABELS, type Destination } from './types';
  */
 const SIMULATOR = import.meta.env.VITE_SIMULATOR === '1';
 const useFleetImpl = SIMULATOR ? useSimulatorFleet : useFleet;
+const LAYOUT_KEY = 'blackmatrix.layout.v1';
 
 export function App() {
   const api = useFleetImpl();
@@ -28,6 +30,21 @@ export function App() {
   const [view, setView] = useState<'matrix' | 'devices' | 'sources' | 'wiring'>('matrix');
   const [flashNotice, setFlashNotice] = useState<string | null>(null);
   const [building, setBuilding] = useState(false);
+  /** Grid or patch bay: two drawings of the same crosspoints, so the choice is only the operator's taste. Kept per browser. */
+  const [layout, setLayout] = useState<'grid' | 'patch'>(() => {
+    try {
+      return window.localStorage.getItem(LAYOUT_KEY) === 'patch' ? 'patch' : 'grid';
+    } catch {
+      return 'grid';
+    }
+  });
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LAYOUT_KEY, layout);
+    } catch {
+      /* private browsing — the choice just will not persist */
+    }
+  }, [layout]);
   const [builder, setBuilder] = useState<BuilderEntry[]>([]);
 
   const devices = api.snapshot?.devices ?? [];
@@ -221,6 +238,26 @@ export function App() {
           {devices.length === 0 ? <span className="none">No devices yet</span> : null}
         </nav>
         {view === 'matrix' && !isMobile ? (
+          <div className="mode-switch layout-switch" role="group" aria-label="Routing layout">
+            <button
+              type="button"
+              className={layout === 'grid' ? 'on' : ''}
+              onClick={() => setLayout('grid')}
+              title="Crosspoint grid: sources across the top, destinations down the side"
+            >
+              Grid
+            </button>
+            <button
+              type="button"
+              className={layout === 'patch' ? 'on' : ''}
+              onClick={() => setLayout('patch')}
+              title="Patch bay: sources and destinations in two columns, drag a wire between them"
+            >
+              Patch
+            </button>
+          </div>
+        ) : null}
+        {view === 'matrix' && !isMobile ? (
           <div className={`take-bar ${take.mode}`}>
             <div className="mode-switch" role="group" aria-label="Routing mode">
               <button
@@ -357,6 +394,17 @@ export function App() {
             onReconnect={api.reconnectDevice}
             onDiscover={api.discover}
             onAddFromCatalogue={api.addFromCatalogue}
+          />
+        ) : device && layout === 'patch' ? (
+          <PatchView
+            device={device}
+            devices={devices}
+            links={links}
+            mode={take.mode}
+            staged={take.staged}
+            onRoute={onRoute}
+            onUnstage={(destination) => take.unstage(device.id, destination)}
+            self={api.address}
           />
         ) : device ? (
           <Matrix

@@ -118,6 +118,22 @@ The full mapping and a worked telnet session are in [videohub.md](videohub.md).
 
 ---
 
+## Grid or patch bay
+
+The **Grid / Patch** switch at the top of the routing view draws the same crosspoints two
+ways. The grid is sources across the top and destinations down the side. The patch bay puts
+sources in one column and destinations in the other, with a wire from each destination to
+whatever it's taking; hover a node to pick out its wires.
+
+To patch, drag from a source to a destination (or the other way), or click one end and then
+the other. While you're holding a wire, the far column lights up where it can land and greys
+out what that destination can't take or someone has claimed. A patch is an ordinary
+crosspoint: Live cuts it, Preset stages it as a dashed wire for the next Take, and Undo puts
+it back. A router has no "nothing routed", so there's no unplugging, only re-plugging the
+destination end somewhere else. Folded groups and sections keep their wires, landing on the
+header. Escape lets go of a wire. The choice of layout is remembered per browser; a phone
+always gets the X-Y panel.
+
 ## Claims
 
 A destination can be **claimed**, with the flag on its row in the browser or with a lock from

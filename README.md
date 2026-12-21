@@ -162,6 +162,12 @@ all keyed on it. Removing a device leaves the salvos and ties that mention it al
 than rewriting them, and tells you which ones. If you pull a switcher out for an hour, you
 should get your salvos back when it returns.
 
+## Grid or patch bay
+
+The routing view has a **Grid / Patch** switch. Patch shows sources and destinations as two
+columns with a wire for every route; drag between them (or click one end, then the other) to
+patch. It's the same crosspoint as a grid click, so Live, Preset, claims and Undo all apply.
+
 ## On a phone
 
 The web UI is responsive. Below 800px the grid turns into an X-Y panel: a list of

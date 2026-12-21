@@ -996,3 +996,153 @@ main > .empty code { color: var(--routed); }
 .mobile-source-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .mobile-source-name .ripple { color: var(--cable); font-size: 11px; }
 
+
+/* ---- patch bay: the grid drawn as two columns and wires ---- */
+
+.layout-switch { flex: none; align-self: center; margin-left: auto; }
+.layout-switch + .take-bar { margin-left: 0; }
+.mode-switch button.on { background: #1e2530; color: var(--text); }
+
+.patch-scroll {
+  flex: 1;
+  overflow: auto;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.patch-scroll.drawing { cursor: crosshair; user-select: none; }
+
+.patch {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) minmax(140px, 1fr) minmax(240px, 340px);
+  align-items: start;
+  padding: 12px 16px 24px;
+  min-height: 100%;
+}
+
+.patch-wires {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.patch-col { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
+.patch-colhead {
+  color: var(--dim);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.patch-group {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  overflow: visible;
+}
+.patch-grouphead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--panel-2);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 5px 5px 0 0;
+  color: var(--text);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: left;
+  cursor: pointer;
+}
+.patch-grouphead.folded { border-bottom: 0; border-radius: 5px; color: var(--dim); }
+.patch-grouphead:hover { color: var(--routed); }
+
+.patch-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.patch-node:last-child { border-bottom: 0; }
+.patch-node:hover { background: #1e2530; }
+.patch-node.source { justify-content: flex-end; text-align: right; }
+.patch-node.kind-meOutput .patch-label,
+.patch-node.kind-aux.source .patch-label,
+.patch-node.kind-multiview.source .patch-label { color: var(--dim); }
+.patch-node.destination.kind-program { box-shadow: inset 3px 0 0 var(--onair); }
+.patch-node.claimed { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(255, 176, 32, 0.07) 6px 12px); cursor: not-allowed; }
+.patch-node.has-staged { box-shadow: inset 3px 0 0 var(--routed); }
+
+.patch-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.patch-node .ripple, .patch-node .cable-mark { color: var(--cable); font-size: 10px; }
+.patch-current {
+  flex: none;
+  max-width: 110px;
+  color: var(--routed);
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button.patch-current { padding: 0; background: none; border: 0; cursor: pointer; }
+.patch-current.staged { border: 1px dashed var(--routed); border-radius: 3px; padding: 0 4px; }
+.patch-claim { font-size: 10px; }
+
+/* The port: a jack on the edge of the node that faces the gutter. */
+.patch-port {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border: 2px solid var(--dim);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.patch-node.source .patch-port,
+.patch-sources .patch-grouphead .patch-port { right: -6px; }
+.patch-node.destination .patch-port,
+.patch-destinations .patch-grouphead .patch-port { left: -6px; }
+.patch-node.linked .patch-port, .patch-node.picked .patch-port { border-color: var(--routed); background: var(--routed); }
+
+/* While a wire is being drawn, the far column says where it can land. */
+.patch-node.can-drop { background: #16261a; }
+.patch-node.can-drop .patch-port { border-color: var(--ok); }
+.patch-node.cannot-drop { opacity: 0.35; cursor: not-allowed; }
+.patch-node.picked { background: #2a2413; }
+.patch-node.linked .patch-label { color: var(--routed); }
+
+.wire { fill: none; stroke: var(--routed); stroke-width: 1.6; opacity: 0.55; transition: opacity 80ms; }
+.wire.kind-program { stroke: var(--onair); }
+.wire.folded { stroke-dasharray: 2 4; opacity: 0.35; }
+.wire.superseded { opacity: 0.18; }
+.wire.staged { stroke-dasharray: 6 4; opacity: 0.9; }
+.wire.lit { opacity: 1; stroke-width: 2.4; }
+.wire.dim { opacity: 0.08; }
+.wire.drawing { stroke: var(--text); stroke-dasharray: 4 3; opacity: 0.9; stroke-width: 2; }
+
+.patch-help {
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  padding: 6px 16px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 11px;
+}
