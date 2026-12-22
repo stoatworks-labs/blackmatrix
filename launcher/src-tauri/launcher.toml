@@ -21,6 +21,11 @@ mode = "env"
 BLACKMATRIX_PORT = "{port}"
 BLACKMATRIX_HOST = "{host}"
 
+# Checked at launch; macOS asks the first time.
+[[permission]]
+kind = "local-network"
+why = "Without it, BlackMatrix cannot find or control any switcher or router."
+
 # Palette mirrored from BlackMatrix's own grid: near-black, amber tally.
 [app.theme]
 bg = "#0a0c0f"

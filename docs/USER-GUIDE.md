@@ -282,6 +282,7 @@ only changes it in this app, because the ATEM doesn't have a name for "Aux 2".
 
 | Symptom | Cause |
 | --- | --- |
+| **The desktop app can't find or reach anything** | On macOS, check the app is on in System Settings > Privacy & Security > Local Network. It asks the first time it opens, and says so at every start if it's off. |
 | **A cell is hatched and refuses** | That route is illegal on this switcher, read from its own availability masks. |
 | **A route from a media server silently did not happen** | The destination is locked, and the protocol answers ACK either way. See the lock trap above. |
 | **A switcher says *disconnected · refused*** | It answered and turned the session away, most likely because all its client slots are taken. ATEM Software Control, Companion, Atem Overseer and every other copy of BlackMatrix each hold one. Close one and it connects on its own within a few seconds. |
